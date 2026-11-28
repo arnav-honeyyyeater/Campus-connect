@@ -1,0 +1,45 @@
+.editForm {
+  display: grid;
+  gap: 8px;
+  margin-top: 11px;
+}
+
+.editActions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+
+.editButton {
+  margin-left: auto;
+}
+
+:global(.moku-post-actions) .editButton + :global(.moku-post-delete) {
+  margin-left: 0;
+}
+
+.commentRow {
+  align-items: flex-start;
+}
+
+.commentBody {
+  flex: 1;
+}
+
+.commentDelete {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  min-width: 34px;
+  min-height: 34px;
+  padding: 4px;
+  border-radius: 7px;
+  color: var(--muted);
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.commentDelete:not(:disabled):hover {
+  color: var(--danger);
+  background: var(--green-soft);
+}

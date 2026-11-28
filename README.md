@@ -1,37 +1,22 @@
-# Campus Connect
+# Moku
 
-Next.js 15, React 19, TypeScript, and Tailwind. The interface follows a restrained social-feed layout with dark mode, responsive navigation, accessible dialogs, and reduced-motion support.
+Study in sync. Moku is a study-first social app with a global feed, live focus timers, daily study cards, Notes, and Discover.
 
 ## Run locally
 
-```powershell
-npm ci
-npm run dev
-```
+1. Use Node 24 and run `npm ci`.
+2. Copy `.env.example` to `.env.local` and set the local URL, Supabase project URL, and publishable and secret keys. Generate a separate random rate-limit HMAC secret of at least 32 characters. Use a dedicated Moku project.
+3. Apply the migrations in `supabase/migrations` in filename order. With a local Supabase stack, use `supabase db reset --local`. For hosted setup, link the dedicated project and use `supabase db push --linked`.
+4. Run `npm run dev` and open the URL matching `APP_ORIGIN`.
 
-Open http://localhost:3000. Enter any nonempty registration number to continue. This temporary access selects an unverified browser-local profile; it is not production authentication. No password is collected and no password-reset flow is exposed.
+Run `npm test` for unit and integration tests, `npm run test:moku` for focused Moku tests, and `npm run lint`, `npm run typecheck`, and `npm run build` before deployment.
 
-The application starts without sample accounts, photos, posts, clubs, events, notifications, or simulated replies. Only entered profiles and user-created content appear. Browser data uses `cc_app_` keys; prior `cc_mock_` sample storage is isolated and left untouched. Fixture-backed data is retained only for legacy tests.
+## Configure the demo
 
-## Checks
+- Deploy the `moku` branch to a dedicated Vercel project. Set `APP_ORIGIN` to the exact production URL and add the same URL to Supabase Auth. Set public and server variables as shown in `.env.example`.
+- Keep email verification enabled. Configure Supabase custom SMTP with a verified sender, then install the confirmation and recovery templates from `supabase/templates`. Enable Supabase’s native Turnstile configuration and set the matching public site key. Test signup and reset with an external mailbox before setting `SIGNUPS_ENABLED=true` in the app and allowing new signups in Supabase Auth.
+- For a judge-only demo, leave signup disabled in both places. Create confirmed accounts through the Supabase dashboard or Auth Admin API. Set `JUDGE_LOGIN_EMAILS` to their comma-separated email addresses if Turnstile is pending. Generate and distribute judge passwords through a secure channel.
+- Disable public Realtime channels in the Supabase project. Set both Upstash credentials to use Redis. When both are empty, Moku enforces the same rolling windows through its server-only Postgres limiter.
+- Keep `DM_ENABLED=false` until two accounts verify keys, exchange ciphertext in both directions, and restore history in a clean browser. The backup uses a separate recovery phrase that only the account holder can retain. Password reset keeps the existing DM identity.
 
-```powershell
-npm run typecheck
-npm test
-npm run build
-```
-
-## GitHub Pages Deployment
-
-This project is configured for automated static deployment to GitHub Pages via GitHub Actions:
-- Static HTML export is configured in `next.config.ts` with `output: "export"`, `trailingSlash: true`, and automatic base path handling (`/Campus-connect`).
-- GitHub Actions workflow is defined in `.github/workflows/deploy.yml` which builds and publishes the site on pushes to `main`.
-- To activate: in GitHub repository **Settings** -> **Pages**, set **Source** to **GitHub Actions**.
-
-New UI tests cover search race handling, registration access, draft retention, incoming requests, comments, and bookmarks. Store tests cover blank initialization, session persistence, and storage failure recovery. Existing `tests/e2e` suites exercise an independent harness; they are not browser tests. Real browser verification scripts and screenshots are in `output/playwright/`.
-
-## Backend status
-
-The supplied `backend` branch contains Supabase schema, password-based production authentication, profile/feed reads, and media upload routes. Its local fixes are isolated in the sibling `Campus-connect-backend-review` worktree on `codex/backend-integration-fixes` so they do not overwrite this UI or existing uncommitted files.
-
-The temporary registration-only frontend is intentionally not connected to Supabase authentication. Remote post/comment/reaction/bookmark writes, search, messaging, notifications, and club/event APIs still need completion before replacing the browser store. Never send the unverified registration-only identity to production as authentication.
+The app uses Supabase Auth, Postgres, Realtime, Storage, and Cron, with optional Upstash Redis. Turnstile and custom SMTP support open registration. The judging deployment can use the free plans of Vercel, Supabase, Cloudflare, Upstash, and Resend within their allowances.

@@ -31,3 +31,14 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local deployment and browser artifacts
+/.vercel/
+/playwright-report/
+/test-results/
+/supabase/.temp/
+
+# credentials
+.env
+.env.*
+!.env.example
